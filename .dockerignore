@@ -1,0 +1,30 @@
+# Python virtual environment — never copy this into Docker
+venv/
+.venv/
+env/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# CA sensitive files
+ca/ca.key
+ca/ca.crt
+ca/revoked_serials.txt
+ca/audit_log.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+# Git
+.git/
+.gitignore
+
+# Docker files themselves
+docker-compose.yml
