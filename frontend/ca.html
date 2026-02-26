@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CA Officer — EHR PKI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+
+    .nav-bar {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, .06);
+    }
+
+    .nav-bar .logo {
+      font-weight: 800;
+      font-size: 16px;
+      margin-right: auto;
+    }
+
+    .nav-bar .logo span {
+      font-weight: 400;
+      opacity: .5;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 7px;
+      color: #64748b;
+      border: 1.5px solid transparent;
+    }
+
+    .nav-link:hover {
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    .nav-link.active {
+      background: #ede9fe;
+      color: #5b21b6;
+      border-color: #ddd6fe;
+    }
+
+    .page-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 32px 0 28px;
+      border-bottom: 2px solid #7c3aed;
+      margin-bottom: 32px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      border-radius: 99px;
+      padding: 4px 14px;
+      margin-bottom: 14px;
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+    }
+
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: #1e293b;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, .12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all .2s;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-purple {
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    .btn-purple:hover:not(:disabled) {
+      background: #5b21b6;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #e2e8f0;
+      color: #64748b;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    /* ── Result boxes ── */
+    .result-box {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-top: 18px;
+      display: none;
+      font-size: 14px;
+    }
+
+    .result-box.success {
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .result-box.error {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .result-box strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .result-box .detail {
+      font-size: 13px;
+      opacity: .85;
+      margin-top: 3px;
+    }
+
+    /* ── Certificate output section ── */
+    #certOutput {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .output-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 180px;
+      overflow-y: auto;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color .2s;
+      margin-bottom: 6px;
+    }
+
+    .code-block:hover {
+      border-color: #7c3aed;
+    }
+
+    .copy-hint {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 20px 0;
+    }
+
+    .info-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .info-item {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .info-item .info-label {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .info-item .info-value {
+      font-size: 13px;
+      color: #1e293b;
+      font-weight: 600;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, .3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+
+    .loading .spinner {
+      display: inline-block;
+    }
+
+    .loading .btn-text {
+      display: none;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 18px 14px;
+      }
+
+      .info-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="nav-bar">
+    <span class="logo">🏥 EHR PKI <span>/ CA Officer</span></span>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="ca.html" class="nav-link active">CA Officer</a>
+    <a href="doctor.html" class="nav-link">Doctor</a>
+    <a href="nurse.html" class="nav-link">Nurse</a>
+    <a href="admin.html" class="nav-link">Admin</a>
+    <a href="patient.html" class="nav-link">Patient</a>
+  </nav>
+
+  <div class="page-wrapper">
+
+    <div class="header">
+      <div class="badge">🔑 Certificate Authority Officer</div>
+      <h1>Issue PKI Certificates</h1>
+      <p>Generate X.509 v3 certificates signed by the Root CA for clinical staff.</p>
+    </div>
+
+    <!-- ── Issue Form ── -->
+    <div class="card">
+      <h2>📜 Issue New Certificate</h2>
+
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="e.g. Dr. Sarah Chen" autocomplete="name" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="e.g. s.chen@hospital.nhs.uk" autocomplete="email" />
+      </div>
+
+      <div class="form-group">
+        <label for="role">Role</label>
+        <select id="role">
+          <option value="Doctor">Doctor</option>
+          <option value="Nurse">Nurse</option>
+          <option value="Pharmacist">Pharmacist</option>
+          <option value="Radiologist">Radiologist</option>
+          <option value="Surgeon">Surgeon</option>
+          <option value="CA Officer">CA Officer</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="passphrase">Signing Passphrase (min 8 chars)</label>
+        <input type="password" id="passphrase" placeholder="Keep this secret — needed for signing"
+          autocomplete="new-password" />
+      </div>
+
+      <button class="btn btn-purple" id="issueBtn" onclick="issueCert()">
+        <span class="btn-text">🔐 Issue Certificate</span>
+        <span class="spinner"></span>
+      </button>
+
+      <!-- Error box -->
+      <div class="result-box error" id="errorBox"></div>
+
+      <!-- ── SUCCESS OUTPUT ── -->
+      <div id="certOutput">
+        <hr class="divider">
+
+        <!-- Green success banner -->
+        <div class="result-box success" id="successBox" style="display:block;">
+          <strong id="successTitle">✅ Certificate Issued Successfully</strong>
+          <div class="detail" id="successDetail"></div>
+        </div>
+
+        <!-- Info grid -->
+        <div class="info-row" style="margin-top:16px;" id="infoGrid"></div>
+
+        <!-- Certificate PEM -->
+        <span class="output-label" style="margin-top:8px;">📄 X.509 Certificate (PEM) — click to copy</span>
+        <div class="code-block" id="certPemBox" onclick="copyText('certPemBox', 'Certificate PEM copied!')">Loading…
+        </div>
+        <div class="copy-hint">⬆ Click the box to copy • Share this with anyone</div>
+
+        <!-- Encrypted Private Key -->
+        <span class="output-label">🔑 Encrypted Private Key (JSON) — click to copy</span>
+        <div class="code-block" id="encKeyBox" onclick="copyText('encKeyBox', 'Private key copied!')">Loading…</div>
+        <div class="copy-hint">⬆ Click the box to copy • Never share this — keep it secret!</div>
+
+        <div class="btn-row">
+          <button class="btn btn-purple" onclick="downloadBundle()">⬇ Download Bundle (.json)</button>
+          <button class="btn btn-outline" onclick="resetForm()">🔄 Issue Another Certificate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CA Certificate ── -->
+    <div class="card">
+      <h2>🏛️ Root CA Certificate</h2>
+      <button class="btn btn-outline" id="caCertBtn" onclick="toggleCACert()">View CA Certificate</button>
+      <div class="code-block" id="caCertBox" style="display:none; margin-top:14px;"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const API = 'http://127.0.0.1:5000';
+    let currentBundle = null;
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.innerHTML = '<strong>❌ Error</strong><div class="detail">' + msg + '</div>';
+      box.style.display = 'block';
+      document.getElementById('certOutput').style.display = 'none';
+    }
+
+    function hideError() {
+      document.getElementById('errorBox').style.display = 'none';
+    }
+
+    function setLoading(on) {
+      const btn = document.getElementById('issueBtn');
+      btn.classList.toggle('loading', on);
+      btn.disabled = on;
+    }
+
+    async function issueCert() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const role = document.getElementById('role').value;
+      const passphrase = document.getElementById('passphrase').value;
+
+      // Client-side validation
+      if (!name) return showError('Full name is required.');
+      if (!email || !email.includes('@')) return showError('A valid email address is required.');
+      if (!passphrase || passphrase.length < 8) return showError('Passphrase must be at least 8 characters.');
+
+      hideError();
+      setLoading(true);
+      document.getElementById('certOutput').style.display = 'none';
+
+      try {
+        const res = await fetch(API + '/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, role, passphrase })
+        });
+
+        const data = await res.json();
+
+        if (data.error) {
+          showError(data.error);
+          return;
+        }
+
+        // ── Show results ──
+        currentBundle = data;
+
+        // Success banner
+        document.getElementById('successTitle').textContent = '✅ Certificate issued for ' + data.subject;
+        document.getElementById('successDetail').textContent =
+          'Role: ' + data.role + '  •  Serial: ' + data.serial_number.slice(0, 20) + '…  •  Valid for 365 days';
+
+        // Info grid
+        document.getElementById('infoGrid').innerHTML =
+          infoItem('👤 Name', data.subject) +
+          infoItem('📧 Email', data.email) +
+          infoItem('🏷️ Role', data.role) +
+          infoItem('🔢 Serial', data.serial_number.slice(0, 24) + '…') +
+          infoItem('📅 Valid From', fmtDate(data.valid_from)) +
+          infoItem('📅 Valid To', fmtDate(data.valid_to));
+
+        // Certificate PEM
+        document.getElementById('certPemBox').textContent = data.certificate;
+
+        // Encrypted key
+        document.getElementById('encKeyBox').textContent =
+          JSON.stringify(data.encrypted_private_key, null, 2);
+
+        // Show the output section
+        document.getElementById('certOutput').style.display = 'block';
+        document.getElementById('certOutput').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (err) {
+        showError('Cannot reach backend. Make sure you ran: python app.py  (Terminal must stay open)');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function infoItem(label, value) {
+      return '<div class="info-item"><div class="info-label">' + label + '</div><div class="info-value">' + value + '</div></div>';
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function copyText(boxId, msg) {
+      const text = document.getElementById(boxId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = document.getElementById(boxId).style.borderColor;
+        document.getElementById(boxId).style.borderColor = '#22c55e';
+        setTimeout(() => document.getElementById(boxId).style.borderColor = 'transparent', 1200);
+      });
+    }
+
+    function downloadBundle() {
+      if (!currentBundle) return;
+      const blob = new Blob([JSON.stringify(currentBundle, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ehr_cert_' + currentBundle.subject.replace(/\s+/g, '_') + '.json';
+      a.click();
+    }
+
+    function resetForm() {
+      document.getElementById('name').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('passphrase').value = '';
+      document.getElementById('certOutput').style.display = 'none';
+      hideError();
+      currentBundle = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function toggleCACert() {
+      const box = document.getElementById('caCertBox');
+      const btn = document.getElementById('caCertBtn');
+      if (box.style.display === 'none') {
+        try {
+          const res = await fetch(API + '/ca/cert');
+          const d = await res.json();
+          box.textContent = d.ca_certificate;
+          box.style.display = 'block';
+          btn.textContent = 'Hide CA Certificate';
+        } catch {
+          alert('Cannot reach backend.');
+        }
+      } else {
+        box.style.display = 'none';
+        btn.textContent = 'View CA Certificate';
+      }
+    }
+  </script>
+</body>
+
+</html>

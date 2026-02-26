@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nurse Portal — EHR PKI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="nurse">
+
+<nav class="nav-bar">
+  <span class="logo">🏥 EHR PKI <span>/ Nurse</span></span>
+  <a href="index.html" class="nav-link">Home</a>
+  <a href="ca.html" class="nav-link ca">CA Officer</a>
+  <a href="doctor.html" class="nav-link doctor">Doctor</a>
+  <a href="nurse.html" class="nav-link nurse active">Nurse</a>
+  <a href="admin.html" class="nav-link admin">Admin</a>
+  <a href="patient.html" class="nav-link patient">Patient</a>
+</nav>
+
+<div class="page-wrapper">
+
+  <div class="header">
+    <span class="badge">👩‍⚕️ Nurse Portal</span>
+    <h1>Sign Nursing Records</h1>
+    <p>Digitally sign care notes, vitals, observations, and medication administration records using your PKI certificate.</p>
+  </div>
+
+  <!-- Credentials -->
+  <div class="card">
+    <h2>🔐 Load Your Credentials</h2>
+    <div class="form-group">
+      <label>Your X.509 Certificate (PEM)</label>
+      <textarea id="certPem" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Encrypted Private Key (JSON)</label>
+      <textarea id="encKeyJson" placeholder='{"salt":"...","iv":"...","ciphertext":"..."}'></textarea>
+    </div>
+    <div class="form-group">
+      <label>Passphrase</label>
+      <input type="password" id="passphrase" placeholder="Your signing passphrase" />
+    </div>
+    <button class="btn btn-nurse" onclick="loadCredentials()">✅ Load Credentials</button>
+    <div class="result-box" id="credResult"></div>
+  </div>
+
+  <!-- Sign Section -->
+  <div class="card" id="signSection" style="display:none;">
+    <h2>✍️ Sign a Nursing Record</h2>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+      <button class="btn btn-outline" onclick="loadTemplate('vitals')">💓 Vitals</button>
+      <button class="btn btn-outline" onclick="loadTemplate('careNote')">📝 Care Note</button>
+      <button class="btn btn-outline" onclick="loadTemplate('medication')">💉 MAR</button>
+      <button class="btn btn-outline" onclick="loadTemplate('incident')">⚠️ Incident</button>
+    </div>
+
+    <div class="form-group">
+      <label>Record Content</label>
+      <textarea id="document" placeholder="Enter nursing record content…" style="min-height:160px;"></textarea>
+    </div>
+
+    <button class="btn btn-nurse" id="signBtn" onclick="signDocument()">
+      <span class="btn-text">✍️ Sign Record</span>
+      <span class="spinner"></span>
+    </button>
+
+    <div class="result-box" id="signResult"></div>
+
+    <div id="sigOutput" style="display:none;margin-top:20px;">
+      <hr class="divider">
+      <h2>📦 Signed Record Bundle</h2>
+      <div class="form-group">
+        <label>Signature (RSA-PSS / hex)</label>
+        <div class="code-block" id="sigHex" style="cursor:pointer;" onclick="copySig()"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="downloadBundle()">⬇ Download Bundle</button>
+        <button class="btn btn-outline" onclick="copyFullBundle()">📋 Copy Bundle</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="utils.js"></script>
+<script>
+  let credentials = null;
+  let currentSig = null;
+  let currentDoc = null;
+
+  const templates = {
+    vitals: `VITAL SIGNS OBSERVATION
+Date/Time: ${new Date().toLocaleString('en-GB')}
+Patient ID: P-2024-0${Math.floor(Math.random()*9000+1000)}
+Ward: ${['Ward 3A','Ward 5B','HDU','CCU'][Math.floor(Math.random()*4)]}
+
+Observations:
+- Temperature: 37.2°C
+- Blood Pressure: 124/78 mmHg
+- Heart Rate: 72 bpm (regular)
+- Respiratory Rate: 16 breaths/min
+- SpO2: 98% (room air)
+- Blood Glucose: 5.6 mmol/L
+- Pain Score: 2/10
+- GCS: 15/15
+
+Assessment: Patient is haemodynamically stable.
+No immediate concerns. Observations within normal range.
+Plan: Continue 4-hourly observations.`,
+
+    careNote: `NURSING CARE NOTE
+Date/Time: ${new Date().toLocaleString('en-GB')}
+Patient ID: P-2024-0${Math.floor(Math.random()*9000+1000)}
+
+S (Subjective): Patient reports feeling improved since yesterday. 
+  Mild discomfort at surgical site, rated 3/10.
+O (Objective): Alert and orientated. Wound site clean, no signs of infection.
+  Dressing dry and intact. Bowels open. Eating and drinking well.
+A (Assessment): Post-operative recovery progressing as expected.
+  Pain is managed adequately with current analgesia.
+P (Plan): Continue wound care, encourage mobilisation.
+  Review by surgical team tomorrow.`,
+
+    medication: `MEDICATION ADMINISTRATION RECORD (MAR)
+Date: ${new Date().toLocaleDateString('en-GB')}
+Patient ID: P-2024-0${Math.floor(Math.random()*9000+1000)}
+
+08:00 — Metformin 1000mg PO — GIVEN ✓
+08:00 — Lisinopril 10mg PO — GIVEN ✓
+12:00 — Paracetamol 1g PO — GIVEN ✓
+14:00 — Insulin Novorapid 6 units SC — GIVEN ✓
+  Blood glucose pre-dose: 9.2 mmol/L
+  Site: Left abdomen. No adverse reaction.
+18:00 — Metformin 1000mg PO — GIVEN ✓
+
+Omissions: None.
+Adverse reactions: None reported.
+Patient counselled on all medications administered.`,
+
+    incident: `INCIDENT / NEAR-MISS REPORT
+Date/Time: ${new Date().toLocaleString('en-GB')}
+Patient ID: P-2024-0${Math.floor(Math.random()*9000+1000)}
+Location: Ward 3A, Bay 2
+
+Incident Type: Fall — Near Miss
+Severity: Low
+
+Description: 
+Patient attempted to mobilise to bathroom unassisted. 
+Nurse intercepted before patient reached side rail. 
+No injury sustained. Patient was reminded of call bell protocol.
+
+Immediate Actions Taken:
+1. Patient assessed — no injury
+2. Bed rails raised, call bell within reach
+3. Doctor notified
+4. Family informed
+
+Recommendations: Review patient's mobility risk assessment.`
+  };
+
+  function loadTemplate(type) {
+    document.getElementById('document').value = templates[type];
+  }
+
+  function loadCredentials() {
+    const cert = document.getElementById('certPem').value.trim();
+    const encKeyRaw = document.getElementById('encKeyJson').value.trim();
+    const pass = document.getElementById('passphrase').value;
+    if (!cert.includes('BEGIN CERTIFICATE')) return showResult('credResult','error','❌ Invalid certificate PEM.');
+    let encKey;
+    try { encKey = JSON.parse(encKeyRaw); } catch { return showResult('credResult','error','❌ Invalid key JSON.'); }
+    if (!validatePassphrase(pass)) return showResult('credResult','error','❌ Passphrase must be ≥8 chars.');
+    credentials = { cert, encKey, pass };
+    document.getElementById('signSection').style.display = 'block';
+    showResult('credResult','success','✅ Credentials loaded — you may now sign records.');
+  }
+
+  async function signDocument() {
+    if (!credentials) return;
+    const doc = document.getElementById('document').value.trim();
+    if (!doc) return showResult('signResult','error','❌ Record content required.');
+    setLoading('signBtn', true);
+    document.getElementById('sigOutput').style.display = 'none';
+    try {
+      const data = await apiPost('/sign', {
+        document: doc,
+        encrypted_private_key: credentials.encKey,
+        passphrase: credentials.pass,
+        signer: 'nurse'
+      });
+      if (data.error) { showResult('signResult','error','❌ '+data.error); return; }
+      currentSig = data.signature;
+      currentDoc = doc;
+      document.getElementById('sigHex').textContent = data.signature;
+      document.getElementById('sigOutput').style.display = 'block';
+      showResult('signResult','success','✅ Record signed successfully',['Algorithm: RSA-PSS / SHA-256']);
+    } catch { showResult('signResult','error','⚠️ Backend offline.'); }
+    finally { setLoading('signBtn', false); }
+  }
+
+  function copySig() { if (currentSig) copyToClipboard(currentSig,'Signature copied!'); }
+  function getBundle() { return { document: currentDoc, signature: currentSig, certificate: credentials.cert }; }
+  function downloadBundle() {
+    const blob = new Blob([JSON.stringify(getBundle(),null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download=`nursing_record_${Date.now()}.json`; a.click();
+  }
+  function copyFullBundle() { copyToClipboard(JSON.stringify(getBundle(),null,2),'Bundle copied!'); }
+</script>
+</body>
+</html>

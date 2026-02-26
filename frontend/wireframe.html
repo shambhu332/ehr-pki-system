@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EHR PKI — Wireframes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #e8e8e8;
+    padding: 40px 20px;
+    color: #111;
+  }
+
+  /* Page index label */
+  .page-label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 8px;
+    letter-spacing: .04em;
+  }
+
+  /* Each wireframe frame */
+  .wf-page {
+    background: #fff;
+    border: 1.5px solid #bbb;
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto 60px;
+  }
+
+  /* ── Status bar (top dark bar) ── */
+  .status-bar {
+    background: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+    padding: 8px 16px;
+    font-size: 11px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .s-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid #aaa;
+    display: inline-block;
+    background: #fff;
+  }
+
+  /* ── Nav bar ── */
+  .nav {
+    border-bottom: 1.5px solid #ddd;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+  }
+  .nav-logo {
+    font-weight: bold;
+    font-size: 13px;
+    margin-right: auto;
+  }
+  .nav-logo span { font-weight: normal; color: #999; }
+  .nav-link {
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1.5px solid transparent;
+    color: #666;
+  }
+  .nav-link.active {
+    border: 1.5px solid #bbb;
+    background: #f5f5f5;
+    color: #111;
+    font-weight: bold;
+  }
+
+  /* ── Page body ── */
+  .body { padding: 24px 28px 32px; }
+
+  /* ── Dashed placeholder box (LOGO / ICON style) ── */
+  .dash-box {
+    border: 2px dashed #bbb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: .06em;
+    background: #fafafa;
+  }
+  .dash-logo { width: 80px; height: 80px; }
+  .dash-icon { width: 50px; height: 44px; font-size: 10px; }
+  .dash-img  { width: 100%; height: 100px; font-size: 12px; margin-bottom: 0; }
+
+  /* ── Hero (index) ── */
+  .hero { text-align: center; padding: 24px 20px 20px; }
+  .hero h1 { font-size: 28px; font-weight: 900; margin: 14px 0 10px; }
+  .hero p  { font-size: 13px; color: #555; max-width: 480px; margin: 0 auto; line-height: 1.5; }
+
+  /* ── Portal card grid ── */
+  .portal-grid   { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .portal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+  .portal-card {
+    border: 1.5px solid #ccc;
+    border-radius: 6px;
+    padding: 18px 16px 16px;
+  }
+  .pc-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .pc-title { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+  .pc-desc  { font-size: 12px; color: #555; line-height: 1.4; }
+  .pc-pill {
+    display: inline-block;
+    border: 1.5px solid #bbb;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: .07em;
+    color: #444;
+  }
+
+  /* ── Footer ── */
+  .wf-footer {
+    text-align: center;
+    padding: 14px;
+    border-top: 1px solid #ddd;
+    font-size: 11px;
+    color: #888;
+  }
+
+  /* ── Page header (inner pages) ── */
+  .page-hdr {
+    text-align: center;
+    padding: 20px 0 18px;
+    border-bottom: 2px solid #bbb;
+    margin-bottom: 22px;
+  }
+  .badge-pill {
+    display: inline-block;
+    border: 1.5px solid #bbb;
+    border-radius: 99px;
+    padding: 3px 14px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: .07em;
+    color: #444;
+    margin-bottom: 10px;
+  }
+  .page-hdr h1 { font-size: 22px; font-weight: 900; margin-bottom: 5px; }
+  .page-hdr p  { font-size: 12px; color: #666; }
+
+  /* ── Card ── */
+  .card {
+    border: 1.5px solid #ddd;
+    border-radius: 6px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+  .card-title { font-size: 14px; font-weight: bold; margin-bottom: 14px; }
+  .card-sub { font-size: 12px; color: #666; margin-bottom: 14px; }
+
+  /* ── Form elements ── */
+  .f-label {
+    font-size: 9px; font-weight: bold; color: #888;
+    text-transform: uppercase; letter-spacing: .06em;
+    display: block; margin-bottom: 4px;
+  }
+  .f-input {
+    border: 1.5px solid #ccc; border-radius: 5px;
+    padding: 8px 10px; width: 100%;
+    font-size: 11px; color: #aaa;
+    margin-bottom: 12px; background: #fafafa;
+    display: block;
+  }
+  .f-select {
+    border: 1.5px solid #ccc; border-radius: 5px;
+    padding: 8px 10px; width: 100%;
+    font-size: 11px; color: #666;
+    margin-bottom: 12px; background: #fafafa;
+    display: block;
+  }
+  .f-textarea {
+    border: 1.5px solid #ccc; border-radius: 5px;
+    padding: 8px 10px; width: 100%;
+    font-size: 10px; color: #aaa;
+    margin-bottom: 12px; background: #fafafa;
+    display: block; min-height: 68px; resize: none;
+    font-family: 'Courier New', monospace;
+    line-height: 1.5;
+  }
+  .f-textarea.md  { min-height: 100px; }
+  .f-textarea.lg  { min-height: 130px; }
+
+  /* file input */
+  .f-file {
+    border: 2px dashed #ccc; border-radius: 6px;
+    padding: 10px 14px; width: 100%;
+    font-size: 11px; color: #aaa;
+    margin-bottom: 12px; background: #fafafa;
+    display: block;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-block;
+    border: 1.5px solid #333;
+    border-radius: 5px;
+    padding: 8px 18px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-right: 8px; margin-bottom: 8px;
+    background: #fff; color: #333;
+  }
+  .btn.fill   { background: #222; color: #fff; border-color: #222; }
+  .btn.sm     { padding: 5px 12px; font-size: 10px; }
+
+  /* ── Divider ── */
+  .divider { border: none; border-top: 1px solid #ddd; margin: 16px 0; }
+
+  /* ── Code block ── */
+  .code-box {
+    background: #1a1a1a; color: #ccc;
+    border-radius: 5px; padding: 10px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px; line-height: 1.6;
+    min-height: 50px; margin-bottom: 5px;
+  }
+  .copy-hint { font-size: 9px; color: #aaa; margin-bottom: 12px; }
+  .out-label { font-size: 9px; font-weight: bold; color: #888; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 4px; }
+
+  /* ── Info grid ── */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .info-cell { background: #f5f5f5; border-radius: 5px; padding: 8px 10px; }
+  .ic-lbl { font-size: 9px; color: #aaa; font-weight: bold; text-transform: uppercase; }
+  .ic-val { font-size: 11px; color: #222; font-weight: bold; margin-top: 2px; }
+
+  /* ── Result boxes ── */
+  .res { border-radius: 6px; padding: 12px 14px; margin-top: 12px; font-size: 11px; }
+  .res-ok   { border: 1.5px solid #bbb; background: #f9f9f9; color: #222; }
+  .res-err  { border: 1.5px solid #bbb; background: #f9f9f9; color: #222; }
+  .res-info { border: 1.5px solid #bbb; background: #f9f9f9; color: #222; }
+  .res strong { display: block; font-size: 12px; margin-bottom: 5px; }
+  .res .det   { font-size: 10px; color: #666; margin-top: 3px; }
+
+  /* ── Table ── */
+  .tbl-wrap { border: 1.5px solid #ddd; border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+  .wf-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .wf-tbl thead th { background: #f0f0f0; padding: 8px 12px; text-align: left; font-size: 9px; font-weight: bold; color: #666; text-transform: uppercase; border-bottom: 1px solid #ddd; }
+  .wf-tbl tbody td { padding: 7px 12px; border-bottom: 1px solid #f0f0f0; color: #333; }
+  .wf-tbl tbody tr:last-child td { border-bottom: none; }
+
+  /* ── Tag badges ── */
+  .tag { display: inline-block; border: 1px solid #ccc; border-radius: 99px; padding: 1px 8px; font-size: 9px; font-weight: bold; color: #444; }
+
+  /* ── Template button row ── */
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  /* ── Hidden section note ── */
+  .hidden-note { border: 1.5px dashed #ccc; border-radius: 5px; padding: 6px 10px; font-size: 10px; color: #aaa; margin-bottom: 12px; }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 28px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PAGE 1 — index.html                               -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="page-label">WIREFRAME 1 / 6 — index.html (Home)</div>
+<div class="wf-page">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="s-dot"></span>
+    Checking backend status…
+  </div>
+
+  <div class="body">
+    <!-- Hero -->
+    <div class="hero">
+      <div style="display:flex; justify-content:center;">
+        <div class="dash-box dash-logo">LOGO</div>
+      </div>
+      <h1>Advanced PKI-Based EHR System</h1>
+      <p>A production-grade prototype implementing real-world PKI standards for secure Electronic Health Records. RSA-2048 · RSA-PSS · AES-256 · X.509 v3</p>
+    </div>
+
+    <!-- Portal cards row 1 (3 cols) -->
+    <div class="portal-grid">
+      <div class="portal-card">
+        <div class="pc-top">
+          <div class="dash-box dash-icon">ICON</div>
+          <div>
+            <div class="pc-title">CA Officer</div>
+            <div class="pc-desc">Issue X.509 certificates to clinical staff. Manage the Root CA.</div>
+          </div>
+        </div>
+        <div class="pc-pill">CERTIFICATE AUTHORITY</div>
+      </div>
+      <div class="portal-card">
+        <div class="pc-top">
+          <div class="dash-box dash-icon">ICON</div>
+          <div>
+            <div class="pc-title">Doctor Portal</div>
+            <div class="pc-desc">Sign prescriptions, diagnoses, and clinical records with RSA-PSS.</div>
+          </div>
+        </div>
+        <div class="pc-pill">CLINICIAN</div>
+      </div>
+      <div class="portal-card">
+        <div class="pc-top">
+          <div class="dash-box dash-icon">ICON</div>
+          <div>
+            <div class="pc-title">Nurse Portal</div>
+            <div class="pc-desc">Sign care notes, vital observations, and nursing records.</div>
+          </div>
+        </div>
+        <div class="pc-pill">CLINICAL STAFF</div>
+      </div>
+    </div>
+
+    <!-- Portal cards row 2 (2 cols) -->
+    <div class="portal-grid-2">
+      <div class="portal-card">
+        <div class="pc-top">
+          <div class="dash-box dash-icon">ICON</div>
+          <div>
+            <div class="pc-title">Admin Portal</div>
+            <div class="pc-desc">Revoke compromised certificates. View security audit logs.</div>
+          </div>
+        </div>
+        <div class="pc-pill">SECURITY OFFICER</div>
+      </div>
+      <div class="portal-card">
+        <div class="pc-top">
+          <div class="dash-box dash-icon">ICON</div>
+          <div>
+            <div class="pc-title">Patient Portal</div>
+            <div class="pc-desc">Verify the authenticity and integrity of health records — no login needed.</div>
+          </div>
+        </div>
+        <div class="pc-pill">PATIENT / PUBLIC</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wf-footer">
+    ST6051CEM · Advanced PKI-Based EHR System · RSA-2048 / RSA-PSS / SHA-256 / AES-256-CFB / X.509 v3
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PAGE 2 — ca.html                                  -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="page-label">WIREFRAME 2 / 6 — ca.html (CA Officer)</div>
+<div class="wf-page">
+
+  <div class="nav">
+    <span class="nav-logo">🏥 EHR PKI <span>/ CA Officer</span></span>
+    <span class="nav-link">Home</span>
+    <span class="nav-link active">CA Officer</span>
+    <span class="nav-link">Doctor</span>
+    <span class="nav-link">Nurse</span>
+    <span class="nav-link">Admin</span>
+    <span class="nav-link">Patient</span>
+  </div>
+
+  <div class="body">
+    <div class="page-hdr">
+      <div class="badge-pill">CERTIFICATE AUTHORITY OFFICER</div>
+      <h1>Issue PKI Certificates</h1>
+      <p>Generate X.509 v3 certificates signed by the Root CA for clinical staff.</p>
+    </div>
+
+    <!-- Card 1: Issue Certificate -->
+    <div class="card">
+      <div class="card-title">Issue New Certificate</div>
+
+      <div class="f-label">Full Name</div>
+      <div class="f-input">e.g. Dr. Sarah Chen</div>
+
+      <div class="f-label">Email Address</div>
+      <div class="f-input">e.g. s.chen@hospital.nhs.uk</div>
+
+      <div class="f-label">Role</div>
+      <div class="f-select">Doctor ▾</div>
+
+      <div class="f-label">Signing Passphrase (min 8 chars)</div>
+      <div class="f-input">••••••••••••</div>
+
+      <div class="btn fill">Issue Certificate</div>
+
+      <!-- Error state -->
+      <div class="res res-err" style="margin-top:10px;">
+        <strong>Error</strong>
+        <div class="det">Error message shown here (hidden by default — shows on validation fail)</div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Success state (shown after certificate issued) -->
+      <div class="res res-ok">
+        <strong>Certificate Issued for Dr. Sarah Chen</strong>
+        <div class="det">Role: Doctor  ·  Serial: 49327113681747…  ·  Valid for 365 days</div>
+      </div>
+
+      <!-- Info grid -->
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-cell"><div class="ic-lbl">Name</div><div class="ic-val">Dr. Sarah Chen</div></div>
+        <div class="info-cell"><div class="ic-lbl">Email</div><div class="ic-val">s.chen@hospital.nhs.uk</div></div>
+        <div class="info-cell"><div class="ic-lbl">Role</div><div class="ic-val">Doctor</div></div>
+        <div class="info-cell"><div class="ic-lbl">Serial</div><div class="ic-val">49327113…</div></div>
+        <div class="info-cell"><div class="ic-lbl">Valid From</div><div class="ic-val">18 Feb 2026</div></div>
+        <div class="info-cell"><div class="ic-lbl">Valid To</div><div class="ic-val">18 Feb 2027</div></div>
+      </div>
+
+      <span class="out-label">X.509 Certificate (PEM) — click to copy</span>
+      <div class="code-box">-----BEGIN CERTIFICATE-----
+MIIDkTCCAnmgAwIBAgIUVmcK8uGu4hvS...
+[certificate data]
+-----END CERTIFICATE-----</div>
+      <div class="copy-hint">Click the box to copy · Share this with anyone</div>
+
+      <span class="out-label">Encrypted Private Key (JSON) — click to copy</span>
+      <div class="code-box">{"salt": "kY0TW5X...",
+ "iv": "mJqBFO...",
+ "ciphertext": "QATxHm..."}</div>
+      <div class="copy-hint">Click the box to copy · Never share this — keep it secret!</div>
+
+      <div class="btn fill">Download Bundle (.json)</div>
+      <div class="btn">Issue Another Certificate</div>
+    </div>
+
+    <!-- Card 2: Root CA -->
+    <div class="card">
+      <div class="card-title">Root CA Certificate</div>
+      <div class="btn">View CA Certificate</div>
+      <div class="code-box" style="margin-top:10px; color:#666; font-size:9px;">
+        [CA certificate PEM shown here when toggled]
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PAGE 3 — doctor.html                              -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="page-label">WIREFRAME 3 / 6 — doctor.html (Doctor Portal)</div>
+<div class="wf-page">
+
+  <div class="nav">
+    <span class="nav-logo">🏥 EHR PKI <span>/ Doctor</span></span>
+    <span class="nav-link">Home</span>
+    <span class="nav-link">CA Officer</span>
+    <span class="nav-link active">Doctor</span>
+    <span class="nav-link">Nurse</span>
+    <span class="nav-link">Admin</span>
+    <span class="nav-link">Patient</span>
+  </div>
+
+  <div class="body">
+    <div class="page-hdr">
+      <div class="badge-pill">DOCTOR PORTAL</div>
+      <h1>Sign Medical Records</h1>
+      <p>Digitally sign prescriptions, diagnoses, and clinical documents using your PKI certificate and RSA-PSS signature scheme.</p>
+    </div>
+
+    <!-- Card 1: Load Credentials -->
+    <div class="card">
+      <div class="card-title">Load Your Credentials</div>
+      <div class="card-sub">Paste your certificate and encrypted private key obtained from the CA Officer.</div>
+
+      <div class="f-label">Your X.509 Certificate (PEM)</div>
+      <div class="f-textarea">-----BEGIN CERTIFICATE-----
+MIIDx...
+-----END CERTIFICATE-----</div>
+
+      <div class="f-label">Encrypted Private Key (JSON)</div>
+      <div class="f-textarea">{"salt":"...","iv":"...","ciphertext":"..."}</div>
+
+      <div class="f-label">Passphrase</div>
+      <div class="f-input">Your signing passphrase</div>
+
+      <div class="btn fill">Load Credentials</div>
+
+      <div class="res res-ok" style="margin-top:10px;">
+        <strong>Credentials loaded — you may now sign documents.</strong>
+      </div>
+    </div>
+
+    <!-- Card 2: Sign Document (hidden until credentials loaded) -->
+    <div class="card">
+      <div class="card-title">Sign a Medical Record</div>
+      <div class="hidden-note">This section is hidden until credentials are loaded above</div>
+
+      <div class="btn-row">
+        <div class="btn sm">Prescription</div>
+        <div class="btn sm">Diagnosis</div>
+        <div class="btn sm">Referral</div>
+        <div class="btn sm">Treatment Plan</div>
+      </div>
+
+      <div class="f-label">Document Content</div>
+      <div class="f-textarea lg">PRESCRIPTION
+Date: 18/02/2026
+Patient ID: P-2024-0823
+
+Medication: Amoxicillin 500mg
+Dosage: 1 capsule three times daily
+Duration: 7 days
+...</div>
+
+      <div class="btn fill">Sign Document</div>
+
+      <div class="res res-ok" style="margin-top:10px;">
+        <strong>Document signed successfully</strong>
+        <div class="det">Algorithm: RSA-PSS with SHA-256</div>
+        <div class="det">Signature length: 512 hex chars (256 bytes)</div>
+        <div class="det">Share the bundle with the patient for verification.</div>
+      </div>
+
+      <hr class="divider">
+      <div class="card-title">Signed Record Bundle</div>
+      <div class="card-sub">Share this bundle with the patient for verification.</div>
+
+      <div class="f-label">Signature (RSA-PSS / hex)</div>
+      <div class="code-box">3f8a2b1c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a...
+[512 character hex — click to copy]</div>
+
+      <div class="btn">Download Full Bundle</div>
+      <div class="btn">Copy Full Bundle</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PAGE 4 — nurse.html                               -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="page-label">WIREFRAME 4 / 6 — nurse.html (Nurse Portal)</div>
+<div class="wf-page">
+
+  <div class="nav">
+    <span class="nav-logo">🏥 EHR PKI <span>/ Nurse</span></span>
+    <span class="nav-link">Home</span>
+    <span class="nav-link">CA Officer</span>
+    <span class="nav-link">Doctor</span>
+    <span class="nav-link active">Nurse</span>
+    <span class="nav-link">Admin</span>
+    <span class="nav-link">Patient</span>
+  </div>
+
+  <div class="body">
+    <div class="page-hdr">
+      <div class="badge-pill">NURSE PORTAL</div>
+      <h1>Sign Nursing Records</h1>
+      <p>Digitally sign care notes, vitals, observations, and medication administration records using your PKI certificate.</p>
+    </div>
+
+    <!-- Card 1: Load Credentials (same as Doctor) -->
+    <div class="card">
+      <div class="card-title">Load Your Credentials</div>
+
+      <div class="f-label">Your X.509 Certificate (PEM)</div>
+      <div class="f-textarea">-----BEGIN CERTIFICATE-----
+MIIDx...
+-----END CERTIFICATE-----</div>
+
+      <div class="f-label">Encrypted Private Key (JSON)</div>
+      <div class="f-textarea">{"salt":"...","iv":"...","ciphertext":"..."}</div>
+
+      <div class="f-label">Passphrase</div>
+      <div class="f-input">Your signing passphrase</div>
+
+      <div class="btn fill">Load Credentials</div>
+
+      <div class="res res-ok" style="margin-top:10px;">
+        <strong>Credentials loaded — you may now sign records.</strong>
+      </div>
+    </div>
+
+    <!-- Card 2: Sign Nursing Record -->
+    <div class="card">
+      <div class="card-title">Sign a Nursing Record</div>
+      <div class="hidden-note">This section is hidden until credentials are loaded above</div>
+
+      <!-- Different templates vs Doctor -->
+      <div class="btn-row">
+        <div class="btn sm">Vitals</div>
+        <div class="btn sm">Care Note</div>
+        <div class="btn sm">MAR</div>
+        <div class="btn sm">Incident</div>
+      </div>
+
+      <div class="f-label">Record Content</div>
+      <div class="f-textarea lg">VITAL SIGNS OBSERVATION
+Date/Time: 18/02/2026 14:30
+Patient ID: P-2024-0823
+Ward: Ward 3A
+
+Temperature: 37.2°C
+Blood Pressure: 124/78 mmHg
+Heart Rate: 72 bpm
+SpO2: 98%
+...</div>
+
+      <div class="btn fill">Sign Record</div>
+
+      <div class="res res-ok" style="margin-top:10px;">
+        <strong>Record signed successfully</strong>
+        <div class="det">Algorithm: RSA-PSS / SHA-256</div>
+      </div>
+
+      <hr class="divider">
+      <div class="card-title">Signed Record Bundle</div>
+
+      <div class="f-label">Signature (RSA-PSS / hex)</div>
+      <div class="code-box">a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4...
+[512 character hex — click to copy]</div>
+
+      <div class="btn">Download Bundle</div>
+      <div class="btn">Copy Bundle</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PAGE 5 — admin.html                               -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="page-label">WIREFRAME 5 / 6 — admin.html (Admin Portal)</div>
+<div class="wf-page">
+
+  <div class="nav">
+    <span class="nav-logo">🏥 EHR PKI <span>/ Admin</span></span>
+    <span class="nav-link">Home</span>
+    <span class="nav-link">CA Officer</span>
+    <span class="nav-link">Doctor</span>
+    <span class="nav-link">Nurse</span>
+    <span class="nav-link active">Admin</span>
+    <span class="nav-link">Patient</span>
+  </div>
+
+  <div class="body">
+    <div class="page-hdr">
+      <div class="badge-pill">SECURITY ADMINISTRATOR</div>
+      <h1>Certificate Management & Audit</h1>
+      <p>Revoke compromised certificates and monitor all PKI events in the secure audit log.</p>
+    </div>
+
+    <!-- Card 1: Revoke -->
+    <div class="card">
+      <div class="card-title">Revoke Certificate</div>
+      <div class="card-sub">Revoked certificates are added to the blacklist. All future verifications using that certificate will fail immediately.</div>
+
+      <div class="f-label">Certificate PEM to Revoke</div>
+      <div class="f-textarea md">-----BEGIN CERTIFICATE-----
+Paste the certificate PEM here...
+-----END CERTIFICATE-----</div>
+
+      <div class="btn fill">Revoke Certificate</div>
+
+      <div class="res res-ok" style="margin-top:10px;">
+        <strong>Certificate revoked</strong>
+        <div class="det">Subject: Dr. Alice Smith</div>
+        <div class="det">Serial: 493271136817475…</div>
+        <div class="det">All future verifications with this certificate will be rejected.</div>
+      </div>
+    </div>
+
+    <!-- Card 2: Revoked List -->
+    <div class="card">
+      <div class="card-title">Revoked Certificates</div>
+      <div class="btn fill" style="margin-bottom:16px;">Refresh List</div>
+      <div class="tbl-wrap">
+        <table class="wf-tbl">
+          <thead>
+            <tr><th>#</th><th>Serial Number</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td style="font-family:'Courier New'; font-size:10px;">493271136817475310471203199494…</td>
+              <td><span class="tag">Revoked</span></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td style="font-family:'Courier New'; font-size:10px;">782390123456789012345678901234…</td>
+              <td><span class="tag">Revoked</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:11px; color:#888; margin-top:6px;">2 certificate(s) revoked.</div>
+    </div>
+
+    <!-- Card 3: Audit Log -->
+    <div class="card">
+      <div class="card-title">Audit Log</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+        <div class="btn fill">Load Audit Log</div>
+        <div class="btn">Export CSV</div>
+        <div class="f-input" style="width:180px; margin:0; display:inline-block;">Filter by event type…</div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="wf-tbl">
+          <thead>
+            <tr><th>#</th><th>Time</th><th>Event</th><th>Description</th><th>Actor</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td><td>18/02/2026 17:23</td>
+              <td><span class="tag">CA_INITIALIZED</span></td>
+              <td>Root CA created successfully</td><td>system</td>
+            </tr>
+            <tr>
+              <td>2</td><td>18/02/2026 17:24</td>
+              <td><span class="tag">CERT_ISSUED</span></td>
+              <td>Certificate issued to Dr. Alice Smith</td><td>Dr. Alice Smith</td>
+            </tr>
+            <tr>
+              <td>3</td><td>18/02/2026 17:31</td>
+              <td><span class="tag">DOC_SIGNED</span></td>
+              <td>Document signed: PRESCRIPTION…</td><td>unknown</td>
+            </tr>
+            <tr>
+              <td>4</td><td>18/02/2026 17:35</td>
+              <td><span class="tag">VERIFY_SUCCESS</span></td>
+              <td>Document verified — signed by Dr. Alice Smith</td><td>patient</td>
+            </tr>
+            <tr>
+              <td>5</td><td>18/02/2026 17:36</td>
+              <td><span class="tag">VERIFY_TAMPERED</span></td>
+              <td>Signature verification failed</td><td>patient</td>
+            </tr>
+            <tr>
+              <td>6</td><td>18/02/2026 17:40</td>
+              <td><span class="tag">CERT_REVOKED</span></td>
+              <td>Certificate revoked for Dr. Alice Smith</td><td>admin</td>
+            </tr>
+            <tr>
+              <td>7</td><td>18/02/2026 17:41</td>
+              <td><span class="tag">VERIFY_REVOKED</span></td>
+              <td>Verification rejected: certificate revoked</td><td>patient</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:11px; color:#888; margin-top:6px;">7 event(s) total.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PAGE 6 — patient.html                             -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="page-label">WIREFRAME 6 / 6 — patient.html (Patient Portal)</div>
+<div class="wf-page">
+
+  <div class="nav">
+    <span class="nav-logo">🏥 EHR PKI <span>/ Patient</span></span>
+    <span class="nav-link">Home</span>
+    <span class="nav-link">CA Officer</span>
+    <span class="nav-link">Doctor</span>
+    <span class="nav-link">Nurse</span>
+    <span class="nav-link">Admin</span>
+    <span class="nav-link active">Patient</span>
+  </div>
+
+  <div class="body">
+    <div class="page-hdr">
+      <div class="badge-pill">PATIENT VERIFICATION PORTAL</div>
+      <h1>Verify Health Record Authenticity</h1>
+      <p>Verify that your medical record was genuinely signed by an authorised clinician and has not been tampered with. No login required.</p>
+    </div>
+
+    <!-- Info box (always visible) -->
+    <div class="res res-info" style="margin-bottom:20px; display:block;">
+      <strong>How Verification Works</strong>
+      <div class="det">1. Your clinician signs a record with their private key (RSA-PSS)</div>
+      <div class="det">2. They give you: the document, signature, and their certificate</div>
+      <div class="det">3. This portal verifies all three — without needing any passwords</div>
+      <div class="det">4. The system checks: CA trust chain · revocation status · document integrity</div>
+    </div>
+
+    <!-- Card 1: Verify -->
+    <div class="card">
+      <div class="card-title">Verify a Signed Record</div>
+
+      <div class="f-label">Quick Load: Upload Bundle JSON</div>
+      <div class="f-file">Choose file or drag and drop .json bundle here</div>
+
+      <hr class="divider">
+
+      <div class="f-label">Document Content</div>
+      <div class="f-textarea lg">Paste the medical record text here…
+(auto-filled when bundle is uploaded above)</div>
+
+      <div class="f-label">Digital Signature (hex)</div>
+      <div class="f-textarea">Paste the RSA-PSS hex signature here…
+(auto-filled from bundle)</div>
+
+      <div class="f-label">Clinician's X.509 Certificate (PEM)</div>
+      <div class="f-textarea">-----BEGIN CERTIFICATE-----
+(auto-filled from bundle)
+-----END CERTIFICATE-----</div>
+
+      <div class="btn fill">Verify Document</div>
+      <div class="btn">Clear</div>
+
+      <!-- Success result -->
+      <div class="res res-ok" style="margin-top:12px;">
+        <strong>AUTHENTIC — Document is genuine and has not been tampered with.</strong>
+        <div class="det">Document is authentic and has not been tampered with.</div>
+      </div>
+
+      <!-- Error result (alternate state) -->
+      <div class="res res-err" style="margin-top:8px;">
+        <strong>INVALID — [reason shown here]</strong>
+        <div class="det">This document cannot be trusted.</div>
+        <div class="det">Contact the issuing clinician or hospital.</div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Verification details table -->
+      <div class="card-title">Verification Details</div>
+      <div class="tbl-wrap">
+        <table class="wf-tbl">
+          <tbody>
+            <tr><td><strong>Status</strong></td><td><span class="tag">Verified</span></td></tr>
+            <tr><td><strong>Signed By</strong></td><td>Dr. Alice Smith</td></tr>
+            <tr><td><strong>Role</strong></td><td>Doctor</td></tr>
+            <tr><td><strong>Serial Number</strong></td><td style="font-family:'Courier New'; font-size:10px;">493271136817475310471203…</td></tr>
+            <tr><td><strong>Certificate Valid From</strong></td><td>18 Feb 2026</td></tr>
+            <tr><td><strong>Certificate Valid To</strong></td><td>18 Feb 2027</td></tr>
+            <tr><td><strong>Trust Chain</strong></td><td>Issued by EHR Root CA</td></tr>
+            <tr><td><strong>Revocation</strong></td><td>Not revoked</td></tr>
+            <tr><td><strong>Signature Algorithm</strong></td><td>RSA-PSS / SHA-256</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:10px; color:#aaa; margin-top:6px;">Details table only shown after successful verification</div>
+    </div>
+
+    <!-- Card 2: Tamper Demo -->
+    <div class="card">
+      <div class="card-title">Tamper Detection Demo</div>
+      <div class="card-sub">Want to see what happens when a document is modified after signing? After a successful verification, click below to simulate tampering.</div>
+
+      <div class="btn" style="opacity:0.45;">Simulate Tampering</div>
+      <div style="font-size:10px; color:#aaa; margin-top:6px; margin-bottom:12px;">Button disabled until a successful verification is completed above</div>
+
+      <div class="res res-err">
+        <strong>TAMPER DETECTED — RSA-PSS correctly rejected the modified document</strong>
+        <div class="det">Document has been tampered with — signature does not match.</div>
+        <div class="det">Even a single character change invalidates the signature.</div>
+        <div class="det">This demonstrates cryptographic integrity protection.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>

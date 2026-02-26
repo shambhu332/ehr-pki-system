@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient Portal — EHR PKI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="patient">
+
+<nav class="nav-bar">
+  <span class="logo">🏥 EHR PKI <span>/ Patient</span></span>
+  <a href="index.html" class="nav-link">Home</a>
+  <a href="ca.html" class="nav-link ca">CA Officer</a>
+  <a href="doctor.html" class="nav-link doctor">Doctor</a>
+  <a href="nurse.html" class="nav-link nurse">Nurse</a>
+  <a href="admin.html" class="nav-link admin">Admin</a>
+  <a href="patient.html" class="nav-link patient active">Patient</a>
+</nav>
+
+<div class="page-wrapper">
+
+  <div class="header">
+    <span class="badge">🙋 Patient Verification Portal</span>
+    <h1>Verify Health Record Authenticity</h1>
+    <p>Verify that your medical record was genuinely signed by an authorised clinician and has not been tampered with. No login required.</p>
+  </div>
+
+  <!-- Intro info box -->
+  <div class="result-box info" style="display:block;margin-bottom:24px;">
+    <strong>ℹ️ How Verification Works</strong>
+    <div class="detail">1. Your clinician signs a record with their private key (RSA-PSS)</div>
+    <div class="detail">2. They give you: the document, signature, and their certificate</div>
+    <div class="detail">3. This portal verifies all three — without needing any passwords</div>
+    <div class="detail">4. The system checks: CA trust chain • revocation status • document integrity</div>
+  </div>
+
+  <!-- Verification Form -->
+  <div class="card">
+    <h2>🔍 Verify a Signed Record</h2>
+
+    <!-- Load from bundle -->
+    <div style="margin-bottom:20px;">
+      <label>Quick Load: Upload Bundle JSON</label>
+      <input type="file" id="bundleFile" accept=".json" onchange="loadBundle(event)"
+        style="display:block;margin-top:6px;padding:8px;border:1.5px dashed #cbd5e1;border-radius:8px;width:100%;cursor:pointer;background:#f8fafc;"/>
+    </div>
+
+    <hr class="divider">
+
+    <div class="form-group">
+      <label>Document Content</label>
+      <textarea id="document" placeholder="Paste the medical record text here…" style="min-height:140px;"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Digital Signature (hex)</label>
+      <textarea id="signature" placeholder="Paste the RSA-PSS hex signature here…" style="min-height:60px;font-family:monospace;font-size:12px;"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Clinician's X.509 Certificate (PEM)</label>
+      <textarea id="certificate" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"></textarea>
+    </div>
+
+    <button class="btn btn-patient" id="verifyBtn" onclick="verifyDocument()">
+      <span class="btn-text">🔍 Verify Document</span>
+      <span class="spinner"></span>
+    </button>
+    <button class="btn btn-outline" onclick="clearForm()" style="margin-left:10px;">Clear</button>
+
+    <div class="result-box" id="verifyResult"></div>
+
+    <!-- Verified Details Card -->
+    <div id="verifiedDetails" style="display:none;margin-top:20px;">
+      <hr class="divider">
+      <h2>🏥 Verification Details</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody id="detailsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamper Demo -->
+  <div class="card">
+    <h2>🧪 Tamper Detection Demo</h2>
+    <p style="color:#64748b;font-size:14px;margin-bottom:16px;">
+      Want to see what happens when a document is modified after signing?
+      After a successful verification, click below to simulate tampering.
+    </p>
+    <button class="btn btn-outline" id="tamperBtn" onclick="tamperDemo()" disabled>
+      ⚠️ Simulate Tampering
+    </button>
+    <div class="result-box" id="tamperResult"></div>
+  </div>
+
+</div>
+
+<script src="utils.js"></script>
+<script>
+  let lastVerifiedDoc = null;
+  let lastSig = null;
+  let lastCert = null;
+
+  function loadBundle(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const bundle = JSON.parse(e.target.result);
+        if (bundle.document) document.getElementById('document').value = bundle.document;
+        if (bundle.signature) document.getElementById('signature').value = bundle.signature;
+        if (bundle.certificate) document.getElementById('certificate').value = bundle.certificate;
+        showResult('verifyResult', 'info', 'Bundle loaded — click Verify Document to check it.');
+      } catch {
+        showResult('verifyResult', 'error', '❌ Invalid JSON bundle file.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  async function verifyDocument() {
+    const doc = document.getElementById('document').value.trim();
+    const sig = document.getElementById('signature').value.trim();
+    const cert = document.getElementById('certificate').value.trim();
+
+    if (!doc) return showResult('verifyResult', 'error', '❌ Document content is required.');
+    if (!sig) return showResult('verifyResult', 'error', '❌ Signature is required.');
+    if (!cert.includes('BEGIN CERTIFICATE')) return showResult('verifyResult', 'error', '❌ Certificate PEM is required.');
+
+    setLoading('verifyBtn', true);
+    document.getElementById('verifiedDetails').style.display = 'none';
+
+    try {
+      const data = await apiPost('/verify', { document: doc, signature: sig, certificate: cert });
+
+      if (data.valid) {
+        showResult('verifyResult', 'success',
+          '✅ AUTHENTIC — Document is genuine and has not been tampered with.',
+          [data.reason]
+        );
+
+        // Show details table
+        document.getElementById('verifiedDetails').style.display = 'block';
+        document.getElementById('detailsTable').innerHTML = `
+          <tr><td><strong>Status</strong></td><td><span class="tag success">✅ Verified</span></td></tr>
+          <tr><td><strong>Signed By</strong></td><td>${data.signer}</td></tr>
+          <tr><td><strong>Role</strong></td><td>${data.role}</td></tr>
+          <tr><td><strong>Serial Number</strong></td><td style="font-family:monospace;font-size:12px;">${data.serial}</td></tr>
+          <tr><td><strong>Certificate Valid From</strong></td><td>${formatDate(data.valid_from)}</td></tr>
+          <tr><td><strong>Certificate Valid To</strong></td><td>${formatDate(data.valid_to)}</td></tr>
+          <tr><td><strong>Trust Chain</strong></td><td>✅ Issued by EHR Root CA</td></tr>
+          <tr><td><strong>Revocation</strong></td><td>✅ Not revoked</td></tr>
+          <tr><td><strong>Signature Algorithm</strong></td><td>RSA-PSS / SHA-256</td></tr>
+        `;
+
+        lastVerifiedDoc = doc;
+        lastSig = sig;
+        lastCert = cert;
+        document.getElementById('tamperBtn').disabled = false;
+
+      } else {
+        let icon = '❌';
+        let type = 'error';
+        if (data.reason && data.reason.includes('revoked')) { icon = '🚫'; }
+        if (data.reason && data.reason.includes('tampered')) { icon = '⚠️'; }
+
+        showResult('verifyResult', 'error',
+          `${icon} INVALID — ${data.reason}`,
+          ['This document cannot be trusted.', 'Contact the issuing clinician or hospital.']
+        );
+        document.getElementById('verifiedDetails').style.display = 'none';
+      }
+    } catch {
+      showResult('verifyResult', 'error', '⚠️ Cannot reach backend.', ['Start: python backend/app.py']);
+    } finally {
+      setLoading('verifyBtn', false);
+    }
+  }
+
+  async function tamperDemo() {
+    if (!lastVerifiedDoc) return;
+    // Alter the document slightly
+    const tampered = lastVerifiedDoc + '\n\n[TAMPERED: Dose increased to 2000mg]';
+    try {
+      const data = await apiPost('/verify', {
+        document: tampered,
+        signature: lastSig,
+        certificate: lastCert
+      });
+      if (!data.valid) {
+        showResult('tamperResult', 'error',
+          '⚠️ TAMPER DETECTED — RSA-PSS correctly rejected the modified document',
+          [data.reason, 'Even a single character change invalidates the signature.', 'This demonstrates cryptographic integrity protection.']
+        );
+      }
+    } catch {
+      showResult('tamperResult', 'error', '⚠️ Backend error.');
+    }
+  }
+
+  function clearForm() {
+    document.getElementById('document').value = '';
+    document.getElementById('signature').value = '';
+    document.getElementById('certificate').value = '';
+    document.getElementById('verifyResult').style.display = 'none';
+    document.getElementById('verifiedDetails').style.display = 'none';
+    document.getElementById('tamperResult').style.display = 'none';
+    document.getElementById('tamperBtn').disabled = true;
+    document.getElementById('bundleFile').value = '';
+    lastVerifiedDoc = lastSig = lastCert = null;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,576 @@
+/* ═══════════════════════════════════════════════════════════════════
+   EHR PKI System — Unified Stylesheet
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.10);
+  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.15);
+  --transition: all 0.22s cubic-bezier(.4, 0, .2, 1);
+  --font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  /* Roles */
+  --ca-primary: #7c3aed;
+  --ca-light: #ede9fe;
+  --ca-dark: #5b21b6;
+  --doctor-primary: #0ea5e9;
+  --doctor-light: #e0f2fe;
+  --doctor-dark: #0369a1;
+  --nurse-primary: #10b981;
+  --nurse-light: #d1fae5;
+  --nurse-dark: #047857;
+  --admin-primary: #ef4444;
+  --admin-light: #fee2e2;
+  --admin-dark: #b91c1c;
+  --patient-primary: #f59e0b;
+  --patient-light: #fef3c7;
+  --patient-dark: #b45309;
+
+  /* Neutral */
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --success: #22c55e;
+  --success-bg: #f0fdf4;
+  --error: #ef4444;
+  --error-bg: #fef2f2;
+  --warning: #f59e0b;
+  --warning-bg: #fffbeb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── Layout ──────────────────────────────────────────────────────── */
+.page-wrapper {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.header {
+  text-align: center;
+  padding: 40px 0 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+}
+
+.header .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-radius: 99px;
+  padding: 4px 14px;
+  margin-bottom: 16px;
+}
+
+.header h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: -.02em;
+}
+
+.header p {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* Role badge colours */
+.ca .badge {
+  background: var(--ca-light);
+  color: var(--ca-dark);
+}
+
+.doctor .badge {
+  background: var(--doctor-light);
+  color: var(--doctor-dark);
+}
+
+.nurse .badge {
+  background: var(--nurse-light);
+  color: var(--nurse-dark);
+}
+
+.admin .badge {
+  background: var(--admin-light);
+  color: var(--admin-dark);
+}
+
+.patient .badge {
+  background: var(--patient-light);
+  color: var(--patient-dark);
+}
+
+/* Role header accent lines */
+.ca .header {
+  border-color: var(--ca-primary);
+}
+
+.doctor .header {
+  border-color: var(--doctor-primary);
+}
+
+.nurse .header {
+  border-color: var(--nurse-primary);
+}
+
+.admin .header {
+  border-color: var(--admin-primary);
+}
+
+.patient .header {
+  border-color: var(--patient-primary);
+}
+
+/* ── Card ────────────────────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Form Elements ───────────────────────────────────────────────── */
+.form-group {
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select,
+textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: var(--font);
+  background: #fff;
+  color: var(--text);
+  transition: var(--transition);
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, .18);
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: var(--transition);
+  letter-spacing: .01em;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(.97);
+}
+
+.btn-ca {
+  background: var(--ca-primary);
+  color: #fff;
+}
+
+.btn-ca:hover:not(:disabled) {
+  background: var(--ca-dark);
+  box-shadow: 0 4px 16px rgba(124, 58, 237, .3);
+}
+
+.btn-doctor {
+  background: var(--doctor-primary);
+  color: #fff;
+}
+
+.btn-doctor:hover:not(:disabled) {
+  background: var(--doctor-dark);
+  box-shadow: 0 4px 16px rgba(14, 165, 233, .3);
+}
+
+.btn-nurse {
+  background: var(--nurse-primary);
+  color: #fff;
+}
+
+.btn-nurse:hover:not(:disabled) {
+  background: var(--nurse-dark);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, .3);
+}
+
+.btn-admin {
+  background: var(--admin-primary);
+  color: #fff;
+}
+
+.btn-admin:hover:not(:disabled) {
+  background: var(--admin-dark);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, .3);
+}
+
+.btn-patient {
+  background: var(--patient-primary);
+  color: #fff;
+}
+
+.btn-patient:hover:not(:disabled) {
+  background: var(--patient-dark);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, .3);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text-muted);
+}
+
+.btn-outline:hover {
+  border-color: #94a3b8;
+  color: var(--text);
+  background: #f1f5f9;
+}
+
+/* ── Alert / Result Boxes ────────────────────────────────────────── */
+.result-box {
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-top: 18px;
+  display: none;
+  animation: fadeIn .25s ease;
+  font-size: 14px;
+}
+
+.result-box.success {
+  background: var(--success-bg);
+  border: 1.5px solid #bbf7d0;
+  color: #166534;
+}
+
+.result-box.error {
+  background: var(--error-bg);
+  border: 1.5px solid #fecaca;
+  color: #991b1b;
+}
+
+.result-box.info {
+  background: #f0f9ff;
+  border: 1.5px solid #bae6fd;
+  color: #0c4a6e;
+}
+
+.result-box.warning {
+  background: var(--warning-bg);
+  border: 1.5px solid #fde68a;
+  color: #92400e;
+}
+
+.result-box strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.result-box .detail {
+  font-size: 13px;
+  color: inherit;
+  opacity: .8;
+  margin-top: 4px;
+}
+
+/* ── Code blocks ─────────────────────────────────────────────────── */
+.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: 'Fira Mono', 'Courier New', monospace;
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin-top: 12px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+/* ── Spinner ─────────────────────────────────────────────────────── */
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, .3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  display: none;
+}
+
+.btn.loading .spinner {
+  display: inline-block;
+}
+
+.btn.loading .btn-text {
+  display: none;
+}
+
+/* ── Table ───────────────────────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead {
+  background: #f8fafc;
+}
+
+th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 11px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  color: var(--text);
+  vertical-align: top;
+  word-break: break-all;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background: #f8fafc;
+}
+
+/* ── Nav bar ─────────────────────────────────────────────────────── */
+.nav-bar {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .06);
+}
+
+.nav-bar .logo {
+  font-weight: 800;
+  font-size: 16px;
+  margin-right: auto;
+}
+
+.nav-bar .logo span {
+  font-weight: 400;
+  opacity: .5;
+}
+
+.nav-link {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 7px;
+  color: var(--text-muted);
+  transition: var(--transition);
+  border: 1.5px solid transparent;
+}
+
+.nav-link:hover {
+  background: #f1f5f9;
+  color: var(--text);
+}
+
+.nav-link.active {
+  border-color: var(--border);
+  background: #f8fafc;
+  color: var(--text);
+}
+
+/* Role-coloured nav */
+.nav-link.ca {
+  color: var(--ca-primary);
+}
+
+.nav-link.doctor {
+  color: var(--doctor-primary);
+}
+
+.nav-link.nurse {
+  color: var(--nurse-primary);
+}
+
+.nav-link.admin {
+  color: var(--admin-primary);
+}
+
+.nav-link.patient {
+  color: var(--patient-primary);
+}
+
+.nav-link.ca:hover {
+  background: var(--ca-light);
+}
+
+.nav-link.doctor:hover {
+  background: var(--doctor-light);
+}
+
+.nav-link.nurse:hover {
+  background: var(--nurse-light);
+}
+
+.nav-link.admin:hover {
+  background: var(--admin-light);
+}
+
+.nav-link.patient:hover {
+  background: var(--patient-light);
+}
+
+/* ── Misc ────────────────────────────────────────────────────────── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+.tag {
+  display: inline-block;
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tag.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.tag.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.tag.info {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px;
+  color: var(--text-muted);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .card {
+    padding: 20px 16px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+  }
+
+  .page-wrapper {
+    padding: 16px 12px 60px;
+  }
+}

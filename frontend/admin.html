@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Portal — EHR PKI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin">
+
+<nav class="nav-bar">
+  <span class="logo">🏥 EHR PKI <span>/ Admin</span></span>
+  <a href="index.html" class="nav-link">Home</a>
+  <a href="ca.html" class="nav-link ca">CA Officer</a>
+  <a href="doctor.html" class="nav-link doctor">Doctor</a>
+  <a href="nurse.html" class="nav-link nurse">Nurse</a>
+  <a href="admin.html" class="nav-link admin active">Admin</a>
+  <a href="patient.html" class="nav-link patient">Patient</a>
+</nav>
+
+<div class="page-wrapper">
+
+  <div class="header">
+    <span class="badge">🛡️ Security Administrator</span>
+    <h1>Certificate Management & Audit</h1>
+    <p>Revoke compromised certificates and monitor all PKI events in the secure audit log.</p>
+  </div>
+
+  <!-- Revoke Certificate -->
+  <div class="card">
+    <h2>🚫 Revoke Certificate</h2>
+    <p style="color:#64748b;font-size:14px;margin-bottom:18px;">
+      Revoked certificates are added to the blacklist. All future verifications using that certificate will fail immediately.
+    </p>
+
+    <div class="form-group">
+      <label>Certificate PEM to Revoke</label>
+      <textarea id="revokeCert" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----" style="min-height:120px;"></textarea>
+    </div>
+
+    <button class="btn btn-admin" id="revokeBtn" onclick="revokeCert()">
+      <span class="btn-text">🚫 Revoke Certificate</span>
+      <span class="spinner"></span>
+    </button>
+
+    <div class="result-box" id="revokeResult"></div>
+  </div>
+
+  <!-- Revoked List -->
+  <div class="card">
+    <h2>📋 Revoked Certificates</h2>
+    <button class="btn btn-admin" onclick="loadRevoked()" style="margin-bottom:16px;">🔄 Refresh List</button>
+    <div id="revokedList">
+      <div class="empty-state">Click "Refresh List" to load revoked serials.</div>
+    </div>
+  </div>
+
+  <!-- Audit Log -->
+  <div class="card">
+    <h2>📊 Audit Log</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+      <button class="btn btn-admin" onclick="loadAuditLog()">🔄 Load Audit Log</button>
+      <button class="btn btn-outline" onclick="exportLog()">⬇ Export CSV</button>
+      <input type="text" id="filterInput" placeholder="Filter by event type…" style="max-width:200px;padding:8px 12px;" oninput="filterLog()">
+    </div>
+    <div id="auditLog">
+      <div class="empty-state">Click "Load Audit Log" to view events.</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="utils.js"></script>
+<script>
+  let allLogs = [];
+
+  async function revokeCert() {
+    const cert = document.getElementById('revokeCert').value.trim();
+    if (!cert.includes('BEGIN CERTIFICATE')) return showResult('revokeResult', 'error', '❌ Invalid certificate PEM format.');
+
+    setLoading('revokeBtn', true);
+    try {
+      const data = await apiPost('/revoke', { certificate: cert });
+      if (data.success) {
+        showResult('revokeResult', 'success',
+          `✅ Certificate revoked`,
+          [`Subject: ${data.subject}`, `Serial: ${data.serial}`, 'All future verifications with this certificate will be rejected.']
+        );
+        loadRevoked();
+      } else {
+        showResult('revokeResult', 'error', '❌ ' + data.error);
+      }
+    } catch {
+      showResult('revokeResult', 'error', '⚠️ Cannot reach backend.');
+    } finally {
+      setLoading('revokeBtn', false);
+    }
+  }
+
+  async function loadRevoked() {
+    try {
+      const data = await apiGet('/revoked');
+      const container = document.getElementById('revokedList');
+      if (!data.revoked_serials || data.revoked_serials.length === 0) {
+        container.innerHTML = '<div class="empty-state">No certificates have been revoked.</div>';
+        return;
+      }
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Serial Number</th><th>Status</th></tr></thead>
+            <tbody>
+              ${data.revoked_serials.map((s, i) => `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td style="font-family:monospace;">${s}</td>
+                  <td><span class="tag error">🚫 Revoked</span></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <p style="color:#64748b;font-size:13px;margin-top:10px;">${data.revoked_serials.length} certificate(s) revoked.</p>
+      `;
+    } catch {
+      document.getElementById('revokedList').innerHTML = '<div class="empty-state">⚠️ Cannot reach backend.</div>';
+    }
+  }
+
+  async function loadAuditLog() {
+    try {
+      const data = await apiGet('/audit/log');
+      allLogs = data.logs || [];
+      renderLogs(allLogs);
+    } catch {
+      document.getElementById('auditLog').innerHTML = '<div class="empty-state">⚠️ Cannot reach backend.</div>';
+    }
+  }
+
+  function renderLogs(logs) {
+    const container = document.getElementById('auditLog');
+    if (!logs.length) {
+      container.innerHTML = '<div class="empty-state">No events logged yet.</div>';
+      return;
+    }
+    const reversed = [...logs].reverse();
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Time</th><th>Event</th><th>Description</th><th>Actor</th></tr></thead>
+          <tbody>
+            ${reversed.map(e => `
+              <tr>
+                <td>${e.id}</td>
+                <td style="white-space:nowrap;">${formatDate(e.timestamp)}</td>
+                <td>${eventBadge(e.event_type)}</td>
+                <td>${e.description}</td>
+                <td><code style="font-size:12px;">${e.actor}</code></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <p style="color:#64748b;font-size:13px;margin-top:10px;">${logs.length} event(s) total.</p>
+    `;
+  }
+
+  function filterLog() {
+    const q = document.getElementById('filterInput').value.toLowerCase();
+    const filtered = allLogs.filter(e =>
+      e.event_type.toLowerCase().includes(q) ||
+      e.description.toLowerCase().includes(q) ||
+      e.actor.toLowerCase().includes(q)
+    );
+    renderLogs(filtered);
+  }
+
+  function exportLog() {
+    if (!allLogs.length) return alert('Load the audit log first.');
+    const csv = ['ID,Timestamp,Event,Description,Actor',
+      ...allLogs.map(e => `${e.id},"${e.timestamp}","${e.event_type}","${e.description.replace(/"/g,"'")}","${e.actor}"`)
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ehr_audit_log_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+
+  // Auto-load on page open
+  loadRevoked();
+  loadAuditLog();
+</script>
+</body>
+</html>

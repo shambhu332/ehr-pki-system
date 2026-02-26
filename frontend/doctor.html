@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor Portal — EHR PKI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="doctor">
+
+<nav class="nav-bar">
+  <span class="logo">🏥 EHR PKI <span>/ Doctor</span></span>
+  <a href="index.html" class="nav-link">Home</a>
+  <a href="ca.html" class="nav-link ca">CA Officer</a>
+  <a href="doctor.html" class="nav-link doctor active">Doctor</a>
+  <a href="nurse.html" class="nav-link nurse">Nurse</a>
+  <a href="admin.html" class="nav-link admin">Admin</a>
+  <a href="patient.html" class="nav-link patient">Patient</a>
+</nav>
+
+<div class="page-wrapper">
+
+  <div class="header">
+    <span class="badge">👨‍⚕️ Doctor Portal</span>
+    <h1>Sign Medical Records</h1>
+    <p>Digitally sign prescriptions, diagnoses, and clinical documents using your PKI certificate and RSA-PSS signature scheme.</p>
+  </div>
+
+  <!-- Credentials Section -->
+  <div class="card">
+    <h2>🔐 Load Your Credentials</h2>
+    <p style="color:#64748b;font-size:14px;margin-bottom:18px;">Paste your certificate and encrypted private key obtained from the CA Officer.</p>
+
+    <div class="form-group">
+      <label>Your X.509 Certificate (PEM)</label>
+      <textarea id="certPem" placeholder="-----BEGIN CERTIFICATE-----
+MIIDx...
+-----END CERTIFICATE-----"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Encrypted Private Key (JSON)</label>
+      <textarea id="encKeyJson" placeholder='{"salt":"...","iv":"...","ciphertext":"..."}'></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Passphrase</label>
+      <input type="password" id="passphrase" placeholder="Your signing passphrase" />
+    </div>
+
+    <button class="btn btn-doctor" onclick="loadCredentials()">✅ Load Credentials</button>
+    <div class="result-box" id="credResult"></div>
+  </div>
+
+  <!-- Sign Document -->
+  <div class="card" id="signSection" style="display:none;">
+    <h2>✍️ Sign a Medical Record</h2>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+      <button class="btn btn-outline" onclick="loadTemplate('prescription')">📋 Prescription</button>
+      <button class="btn btn-outline" onclick="loadTemplate('diagnosis')">🩺 Diagnosis</button>
+      <button class="btn btn-outline" onclick="loadTemplate('referral')">📨 Referral</button>
+      <button class="btn btn-outline" onclick="loadTemplate('treatment')">💊 Treatment Plan</button>
+    </div>
+
+    <div class="form-group">
+      <label>Document Content</label>
+      <textarea id="document" placeholder="Enter or paste the medical record content to sign..." style="min-height:160px;"></textarea>
+    </div>
+
+    <button class="btn btn-doctor" id="signBtn" onclick="signDocument()">
+      <span class="btn-text">✍️ Sign Document</span>
+      <span class="spinner"></span>
+    </button>
+
+    <div class="result-box" id="signResult"></div>
+
+    <!-- Signature Output -->
+    <div id="sigOutput" style="display:none; margin-top:20px;">
+      <hr class="divider">
+      <h2>📦 Signed Record Bundle</h2>
+      <p style="color:#64748b;font-size:14px;margin-bottom:14px;">Share this bundle with the patient for verification.</p>
+
+      <div class="form-group">
+        <label>Signature (RSA-PSS / hex)</label>
+        <div class="code-block" id="sigHex" style="cursor:pointer;" onclick="copySig()">Loading…</div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="downloadBundle()">⬇ Download Full Bundle</button>
+        <button class="btn btn-outline" onclick="copyFullBundle()">📋 Copy Full Bundle</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="utils.js"></script>
+<script>
+  let credentials = null;
+  let currentSig = null;
+  let currentDoc = null;
+
+  const templates = {
+    prescription: `PRESCRIPTION
+Date: ${new Date().toLocaleDateString('en-GB')}
+Patient ID: P-2024-0{{ID}}
+
+Medication: Amoxicillin 500mg
+Dosage: 1 capsule three times daily
+Duration: 7 days
+Refills: 0
+
+Clinical Notes: Patient presented with bacterial throat infection. 
+No known drug allergies. Avoid alcohol during treatment.
+
+Prescribing Physician: [Doctor Name]
+GMC Registration: [GMC Number]`,
+
+    diagnosis: `CLINICAL DIAGNOSIS REPORT
+Date: ${new Date().toLocaleDateString('en-GB')}
+Patient ID: P-2024-0{{ID}}
+
+Chief Complaint: Persistent chest pain (3 days)
+Diagnosis: Musculoskeletal chest pain
+ICD-10: M54.6
+
+Examination Findings:
+- BP: 128/82 mmHg
+- HR: 76 bpm
+- SpO2: 98%
+- No cardiac abnormalities detected
+- Chest wall tenderness present
+
+Management Plan: NSAIDs, rest, follow-up in 2 weeks.
+Referral: None required at this stage.`,
+
+    referral: `REFERRAL LETTER
+Date: ${new Date().toLocaleDateString('en-GB')}
+To: Cardiology Department
+Re: Patient ID P-2024-0{{ID}}
+
+Reason for Referral:
+Patient presents with intermittent palpitations and dyspnea on exertion.
+ECG shows occasional PVCs. Echo recommended.
+
+Urgency: Non-urgent (routine appointment within 4 weeks)
+Clinical History: Hypertension (controlled), no prior cardiac events.`,
+
+    treatment: `TREATMENT PLAN
+Date: ${new Date().toLocaleDateString('en-GB')}
+Patient ID: P-2024-0{{ID}}
+
+Condition: Type 2 Diabetes Mellitus (E11.9)
+
+Treatment Goals:
+1. HbA1c target < 7.0%
+2. BP target < 130/80 mmHg
+3. LDL < 2.6 mmol/L
+
+Medications:
+- Metformin 1000mg twice daily
+- Lisinopril 10mg once daily
+- Atorvastatin 20mg nocte
+
+Monitoring: HbA1c every 3 months, annual renal function, annual eye check.`
+  };
+
+  function loadTemplate(type) {
+    const id = Math.floor(Math.random() * 9000 + 1000);
+    document.getElementById('document').value = templates[type].replace(/\{\{ID\}\}/g, id);
+  }
+
+  function loadCredentials() {
+    const cert = document.getElementById('certPem').value.trim();
+    const encKeyRaw = document.getElementById('encKeyJson').value.trim();
+    const pass = document.getElementById('passphrase').value;
+
+    if (!cert.includes('BEGIN CERTIFICATE')) return showResult('credResult', 'error', '❌ Invalid certificate PEM format.');
+    let encKey;
+    try { encKey = JSON.parse(encKeyRaw); } catch { return showResult('credResult', 'error', '❌ Invalid encrypted key JSON.'); }
+    if (!encKey.salt || !encKey.iv || !encKey.ciphertext) return showResult('credResult', 'error', '❌ Encrypted key must have salt, iv, ciphertext fields.');
+    if (!validatePassphrase(pass)) return showResult('credResult', 'error', '❌ Passphrase must be at least 8 characters.');
+
+    credentials = { cert, encKey, pass };
+    document.getElementById('signSection').style.display = 'block';
+    showResult('credResult', 'success', '✅ Credentials loaded — you may now sign documents.');
+  }
+
+  async function signDocument() {
+    if (!credentials) return showResult('signResult', 'error', 'Load credentials first.');
+    const doc = document.getElementById('document').value.trim();
+    if (!doc) return showResult('signResult', 'error', '❌ Document content is required.');
+
+    setLoading('signBtn', true);
+    document.getElementById('sigOutput').style.display = 'none';
+
+    try {
+      const data = await apiPost('/sign', {
+        document: doc,
+        encrypted_private_key: credentials.encKey,
+        passphrase: credentials.pass,
+        signer: 'doctor'
+      });
+
+      if (data.error) {
+        showResult('signResult', 'error', '❌ ' + data.error);
+        return;
+      }
+
+      currentSig = data.signature;
+      currentDoc = doc;
+      document.getElementById('sigHex').textContent = data.signature;
+      document.getElementById('sigOutput').style.display = 'block';
+
+      showResult('signResult', 'success', '✅ Document signed successfully', [
+        'Algorithm: RSA-PSS with SHA-256',
+        `Signature length: ${data.signature.length} hex chars (${data.signature.length/2} bytes)`,
+        'Share the bundle with the patient for verification.'
+      ]);
+    } catch {
+      showResult('signResult', 'error', '⚠️ Cannot reach backend.', ['Start: python backend/app.py']);
+    } finally {
+      setLoading('signBtn', false);
+    }
+  }
+
+  function copySig() { if (currentSig) copyToClipboard(currentSig, 'Signature copied!'); }
+
+  function getBundle() {
+    return { document: currentDoc, signature: currentSig, certificate: credentials.cert };
+  }
+
+  function downloadBundle() {
+    const blob = new Blob([JSON.stringify(getBundle(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `signed_record_${Date.now()}.json`;
+    a.click();
+  }
+
+  function copyFullBundle() {
+    copyToClipboard(JSON.stringify(getBundle(), null, 2), 'Full bundle copied!');
+  }
+</script>
+</body>
+</html>
